@@ -1,0 +1,9 @@
+{
+  "common.appName": "সরঞ্জাম ভাড়া",
+  "auth.enterPhone": "মোবাইল নম্বর দিন",
+  "auth.otp": "৬ ডিজিটের OTP",
+  "booking.sendRequest": "অনুরোধ পাঠান",
+  "booking.acceptRules": "আমি সব নিয়ম পড়েছি এবং মেনে নিয়েছি",
+  "payment.scamWarning": "কখনো ব্যক্তিগত নম্বর বা PIN পাঠাবেন না",
+  "admin.workList": "প্রশাসনিক কাজের তালিকা"
+}

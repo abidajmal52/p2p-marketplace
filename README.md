@@ -1,9 +1,9 @@
 # P2P Equipment Rental Marketplace
 
-A Bangla-first marketplace prototype for renting equipment directly between
-owners and renters in Bangladesh. The current Q1 implementation provides a
-Next.js application, a PostgreSQL/Prisma data model, initial booking lifecycle
-APIs, and focused unit and browser smoke tests.
+A marketplace prototype for renting equipment directly between
+owners and renters in Bangladesh. The repository provides a Next.js
+marketplace demo, a PostgreSQL/Prisma data model, initial booking lifecycle
+APIs, unit tests, and browser interaction tests.
 
 > **Readiness notice:** This repository is a development prototype, not a
 > production-ready marketplace. Authentication and authorization, personal-data
@@ -32,12 +32,15 @@ APIs, and focused unit and browser smoke tests.
 The app is scoped to the Q1 rental workflow: browse equipment, submit listings,
 request a booking, accept rental terms, record payment state, and record
 handover and return events. The initial product assumptions are pickup-only
-handover, Bangla-first customer experience, and manual administration for
+handover, an intended Bangla-first customer experience, and manual administration for
 payouts, refunds, and disputes. This does not imply that every workflow is
 complete or that every Q1 requirement has been acceptance-tested.
 
-The implemented UI entry points are `/` (home), `/items` (equipment listings),
-and `/admin/work-list` (admin work-list prototype).
+The interactive demo UI is available at `/` (home), `/items` (searchable gear),
+`/items/[id]` (gear detail and booking preview), `/dashboard` (local saved
+gear/requests/listings), `/listings/new` (owner listing preview), and
+`/admin/work-list` (sample admin queue). UI actions use sample data and
+browser-local storage; they do not create real server-side marketplace records.
 
 ## Architecture
 
@@ -49,7 +52,7 @@ and `/admin/work-list` (admin work-list prototype).
 | Local supporting services | Redis 7, MinIO, Mailpit; `docker-compose.yml` |
 | Validation and domain helpers | Zod and `src/lib` |
 | Unit tests | Vitest; `tests` |
-| Browser smoke tests | Playwright; `e2e` |
+| Browser interaction tests | Playwright; `e2e` |
 | Continuous integration | GitHub Actions; `.github/workflows/ci.yml` |
 
 ## Requirements
@@ -59,9 +62,29 @@ and `/admin/work-list` (admin work-list prototype).
   services)
 - Git
 
-## Local development
+## Run the interactive frontend demo
 
-1. Install dependencies:
+The sample marketplace UI runs without PostgreSQL, Docker, or `.env.local`.
+Its sample listings, saved gear, booking previews, listing previews, and admin
+queue are client-side demonstrations stored in the browser only.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Explore `/items`, open an
+item to preview dates and costs, save gear, create a local listing preview, and
+view the dashboard or sample admin queue. Stop the development server with
+`Ctrl+C`. Clear the site's browser storage to remove demo data.
+
+## Full-stack local development
+
+The database and environment setup below are needed for Prisma migrations and
+the current database-backed API routes; they are not required to browse the
+frontend demo.
+
+1. Install dependencies if you have not already:
 
    ```bash
    npm ci
@@ -183,6 +206,21 @@ records manually without an audited, approved recovery procedure.
 
 ## Application routes
 
+The browser UI routes are:
+
+| Route | Current purpose |
+| --- | --- |
+| `/` | Marketplace introduction, category links, featured sample gear |
+| `/items` | Search, neighborhood/category filters, sorting, saved gear |
+| `/items/[id]` | Sample listing details, date selection, price breakdown, local booking preview |
+| `/dashboard` | Browser-local booking previews, saved gear, and owner listing previews |
+| `/listings/new` | Owner listing preview form stored only in this browser |
+| `/admin/work-list` | Interactive sample moderation queue; changes are temporary |
+
+These pages make no production booking, login, payment, identity-verification,
+or admin changes. Sample inventory and all browser-only actions are clearly
+labeled in the UI.
+
 The current API surface is organized around these Next.js route handlers:
 
 | Route | Current purpose |
@@ -212,18 +250,20 @@ npm test
 npm run build
 ```
 
-For browser smoke tests, make sure the app and its required database are
-available, then run:
+The Playwright configuration starts and stops the Next.js development server
+for the test run. These browser tests cover frontend demo interactions and do
+not require the database:
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The current Playwright test checks that the Bangla home page and sample items
-page render. It is not a full booking, payment, identity, or admin acceptance
-test. Do not interpret a passing smoke test as evidence that the full rental
-journey or all Q1 requirements are complete.
+Coverage includes catalog search and favorites, item details, local booking
+and listing previews, mobile navigation, and admin demo queue controls. These
+are UI checks, not acceptance tests for real booking, payment, identity, or
+admin processing. A passing run does not mean the full rental journey or all
+Q1 requirements are production-ready.
 
 ## Database operations
 
@@ -280,8 +320,12 @@ readiness review. In particular:
 - Redis and S3/MinIO configuration are present for local development, but
   durable OTP state, production object storage, and associated retention and
   access policies are not implemented.
-- The UI and automated test coverage are limited. The current browser test is
-  a rendering smoke test, not a complete end-to-end rental acceptance suite.
+- The UI is an interactive demo rather than a production marketplace. It uses
+  sample listings and browser-local state; the booking and listing forms do
+  not create server-side records. Browser tests cover key demo interactions
+  but are not a complete end-to-end rental acceptance suite.
+- The current demo copy is English and does not yet meet the intended
+  Bangla-first localization requirement.
 - Monitoring, rate limiting, backup automation, incident response, and
   production deployment automation still need implementation and operational
   ownership.

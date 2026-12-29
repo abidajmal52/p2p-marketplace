@@ -1,0 +1,9 @@
+{
+  "name": "P2P Rental Marketplace",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "postgres",
+  "workspaceFolder": "/workspaces/p2p-marketplace",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "forwardPorts": [3000, 5432, 6379, 9000, 9001],
+  "postCreateCommand": "npm install && npx prisma generate"
+}
